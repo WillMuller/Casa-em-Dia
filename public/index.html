@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa em Dia — Gestão da casa</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>🏠 Casa em Dia</h1>
+    <p>Controle financeiro, lista de compras e gestão da casa</p>
+  </div>
+  <button id="themeBtn" class="secondary">🌙 / ☀️</button>
+</header>
+
+<main>
+  <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+    <label for="monthInput" class="muted">Mês:</label>
+    <input type="month" id="monthInput" style="max-width:180px">
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="resumo" class="active">Resumo</button>
+    <button data-tab="lancamentos">Lançamentos</button>
+    <button data-tab="compras">Compras</button>
+  </nav>
+
+  <!-- RESUMO -->
+  <section id="tab-resumo">
+    <div class="cards">
+      <div class="card"><h3>Entradas</h3><div class="value positive" id="sumIncome">R$ 0,00</div></div>
+      <div class="card"><h3>Saídas</h3><div class="value negative" id="sumExpense">R$ 0,00</div></div>
+      <div class="card"><h3>Saldo do mês</h3><div class="value" id="sumBalance">R$ 0,00</div></div>
+    </div>
+
+    <h2>Gastos por categoria</h2>
+    <canvas id="chartCategories" height="180"></canvas>
+
+    <h2>Evolução do saldo no mês</h2>
+    <canvas id="chartBalance" height="180"></canvas>
+
+    <h2>Limite mensal e simulação</h2>
+    <div class="card">
+      <form id="limitForm" class="grid">
+        <div>
+          <label class="muted">Limite do mês (R$)</label>
+          <input type="number" id="limitInput" min="0" step="0.01" placeholder="Ex.: 3000">
+        </div>
+        <div style="align-self:end"><button type="submit">Salvar limite</button></div>
+      </form>
+      <p id="simResult" class="muted">Defina um limite para simular o mês.</p>
+      <form id="plannedForm" class="grid">
+        <div class="full"><label class="muted">Adicionar gasto planejado (simulação)</label></div>
+        <input id="plannedDesc" placeholder="Descrição (ex.: presente)">
+        <input id="plannedAmount" type="number" min="0" step="0.01" placeholder="Valor (R$)">
+        <div class="full"><button type="submit">Adicionar à simulação</button></div>
+      </form>
+      <div id="plannedList"></div>
+    </div>
+  </section>
+
+  <!-- LANÇAMENTOS -->
+  <section id="tab-lancamentos" class="hidden">
+    <h2>Novo lançamento</h2>
+    <div class="card">
+      <form id="txForm" class="grid">
+        <div>
+          <label class="muted">Tipo</label>
+          <select id="txType">
+            <option value="expense">Despesa</option>
+            <option value="income">Receita</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">Valor (R$)</label>
+          <input id="txAmount" type="number" min="0" step="0.01" required>
+        </div>
+        <div>
+          <label class="muted">Descrição</label>
+          <input id="txDesc" required placeholder="Ex.: Mercado">
+        </div>
+        <div>
+          <label class="muted">Categoria</label>
+          <input id="txCategory" placeholder="Ex.: Alimentação">
+        </div>
+        <div>
+          <label class="muted">Data</label>
+          <input id="txDate" type="date" required>
+        </div>
+        <div style="align-self:end"><button type="submit">Adicionar</button></div>
+      </form>
+    </div>
+
+    <h2>Lançamentos do mês</h2>
+    <div class="card"><table>
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
+      <tbody id="txTable"></tbody>
+    </table></div>
+  </section>
+
+  <!-- COMPRAS -->
+  <section id="tab-compras" class="hidden">
+    <h2>Lista de compras</h2>
+    <p class="muted" id="shoppingProgress">0 de 0 comprados</p>
+    <div class="card">
+      <form id="shopForm" class="grid">
+        <input id="shopName" required placeholder="Item (ex.: Arroz)">
+        <input id="shopQty" type="number" min="1" step="1" value="1" placeholder="Qtd.">
+        <div class="full"><button type="submit">Adicionar item</button></div>
+      </form>
+    </div>
+    <div id="shoppingList" style="margin-top:12px"></div>
+    <button id="clearBoughtBtn" class="secondary">Limpar itens comprados</button>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

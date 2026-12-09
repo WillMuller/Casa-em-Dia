@@ -1,17 +1,18 @@
 # 🏠 Casa em Dia
 
-Gestão da casa em um só lugar: controle financeiro, lista de compras e organização doméstica, em português e pensado para o celular.
+Gestão da casa em um só lugar: controle financeiro, lista de compras e gestão doméstica, em português e pensado para o celular.
 
 ## O que faz
 
 ### Resumo
 - Saldo do mês, entradas e saídas
-- Gráficos de gastos por categoria e evolução do saldo no mês
+- Gráficos de gastos por categoria e evolução do saldo no mês (desenhados em canvas, sem biblioteca externa)
 - Limite mensal de gastos com simulação: mostra se o gasto planejado cabe no limite, quanto sobra ou quanto passa
 
 ### Lançamentos
 - Adicionar receitas e despesas com valor, categoria e data
 - Editar e excluir lançamentos
+- Resumo por mês, com totais por categoria
 
 ### Compras
 - Lista de compras da casa com quantidade
@@ -22,6 +23,53 @@ Gestão da casa em um só lugar: controle financeiro, lista de compras e organiz
 
 Tema escuro azul-marinho com cartões escuros e gráficos em ciano e roxo, com alternância para o modo claro.
 
+## Como rodar
+
+```bash
+npm install
+npm start
+```
+
+Depois abra http://localhost:3000 no navegador.
+
+Os dados ficam salvos em `data.json`, na mesma pasta. O projeto começa vazio — nenhum lançamento vem preenchido.
+
+## Testes
+
+```bash
+npm test
+```
+
+Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o resumo do mês, o limite e a simulação, a lista de compras e a exclusão de lançamentos.
+
+## API
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /api/summary?month=AAAA-MM` | Totais, gastos por categoria e evolução do saldo do mês |
+| `GET /api/transactions?month=AAAA-MM` | Lançamentos do mês |
+| `POST /api/transactions` | Cria um lançamento |
+| `PUT /api/transactions/:id` | Edita um lançamento |
+| `DELETE /api/transactions/:id` | Exclui um lançamento |
+| `GET /api/limit?month=AAAA-MM` | Limite do mês |
+| `POST /api/limit` | Define (ou limpa) o limite do mês |
+| `GET /api/planned?month=AAAA-MM` | Gastos planejados do mês |
+| `POST /api/planned` | Adiciona um gasto planejado |
+| `DELETE /api/planned/:id` | Remove um gasto planejado |
+| `GET /api/simulation?month=AAAA-MM` | Simulação: gasto real + planejado contra o limite |
+| `GET /api/shopping` | Lista de compras |
+| `POST /api/shopping` | Adiciona um item |
+| `PUT /api/shopping/:id` | Edita um item ou marca como comprado |
+| `DELETE /api/shopping/:id` | Remove um item |
+| `DELETE /api/shopping` | Limpa os itens já comprados |
+
 ## Tecnologias
 
-Aplicação web com armazenamento de dados, construída para rodar no navegador do celular ou do computador.
+- Node.js + Express — API REST
+- HTML, CSS e JavaScript puro — painel web, sem frameworks
+- `data.json` — persistência em arquivo
+- Testes com o test runner do Node (`node --test`)
+
+## Autor
+
+Willian Muller — [@WillMuller](https://github.com/WillMuller)

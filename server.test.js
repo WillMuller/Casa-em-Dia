@@ -117,3 +117,40 @@ test('excluir lançamento remove do resumo', async () => {
   const summary = await req(`/api/summary?month=${MONTH}`);
   assert.strictEqual(summary.data.transactions.length, list.data.length - 1);
 });
+
+test('metas de economia: cria, aporta e calcula o progresso', async () => {
+  const goal = await req('/api/goals', 'POST', { name: 'Viagem', target: 1000 });
+  assert.strictEqual(goal.status, 201);
+  assert.strictEqual(goal.data.saved, 0);
+  assert.strictEqual(goal.data.percent, 0);
+  assert.strictEqual(goal.data.done, false);
+
+  const after = await req(`/api/goals/${goal.data.id}/deposit`, 'POST', { amount: 250 });
+  assert.strictEqual(after.status, 200);
+  assert.strictEqual(after.data.saved, 250);
+  assert.strictEqual(after.data.percent, 25);
+  assert.strictEqual(after.data.remaining, 750);
+
+  const list = await req('/api/goals');
+  assert.strictEqual(list.data.length, 1);
+  assert.strictEqual(list.data[0].percent, 25);
+});
+
+test('metas: rejeita valor inválido, completa em 100% e exclui', async () => {
+  const bad = await req('/api/goals', 'POST', { name: 'Sem valor', target: 0 });
+  assert.strictEqual(bad.status, 400);
+
+  const list = await req('/api/goals');
+  const goal = list.data[0];
+  const badDeposit = await req(`/api/goals/${goal.id}/deposit`, 'POST', { amount: -5 });
+  assert.strictEqual(badDeposit.status, 400);
+
+  const done = await req(`/api/goals/${goal.id}/deposit`, 'POST', { amount: 900 });
+  assert.strictEqual(done.data.percent, 100);
+  assert.strictEqual(done.data.remaining, 0);
+  assert.strictEqual(done.data.done, true);
+
+  const deleted = await req(`/api/goals/${goal.id}`, 'DELETE');
+  assert.strictEqual(deleted.status, 204);
+  assert.deepStrictEqual((await req('/api/goals')).data, []);
+});

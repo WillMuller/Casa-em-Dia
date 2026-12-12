@@ -21,9 +21,11 @@ function emptyData() {
     shopping: [],
     plannedExpenses: [],
     limits: {},
+    goals: [],
     nextTransactionId: 1,
     nextShoppingId: 1,
     nextPlannedId: 1,
+    nextGoalId: 1,
   };
 }
 
@@ -255,6 +257,73 @@ app.get('/api/simulation', (req, res) => {
     fits: limit === null ? null : projected <= limit,
     planned,
   });
+});
+
+// ---------- Rotas: metas de economia ----------
+
+// Uma meta tem valor-alvo e quanto já foi guardado; a API devolve também
+// o progresso calculado (percentual, quanto falta e se já foi atingida),
+// para o painel só desenhar a barra.
+function goalView(goal) {
+  const percent = Math.min(100, Math.round((goal.saved / goal.target) * 1000) / 10);
+  return {
+    ...goal,
+    percent,
+    remaining: Math.round(Math.max(0, goal.target - goal.saved) * 100) / 100,
+    done: goal.saved >= goal.target,
+  };
+}
+
+app.get('/api/goals', (req, res) => {
+  res.json(loadData().goals.map(goalView));
+});
+
+app.post('/api/goals', (req, res) => {
+  const { name, target, deadline } = req.body || {};
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({ error: 'A meta precisa de um nome.' });
+  }
+  if (!isNumber(target) || target <= 0) {
+    return res.status(400).json({ error: 'O valor da meta precisa ser um número maior que zero.' });
+  }
+  if (deadline !== undefined && deadline !== null && deadline !== '' &&
+      (typeof deadline !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(deadline))) {
+    return res.status(400).json({ error: 'O prazo precisa estar no formato AAAA-MM-DD.' });
+  }
+  const data = loadData();
+  const goal = {
+    id: data.nextGoalId++,
+    name: name.trim(),
+    target,
+    saved: 0,
+    deadline: deadline || null,
+  };
+  data.goals.push(goal);
+  saveData(data);
+  res.status(201).json(goalView(goal));
+});
+
+// Registra um aporte (dinheiro guardado) na meta.
+app.post('/api/goals/:id/deposit', (req, res) => {
+  const { amount } = req.body || {};
+  if (!isNumber(amount) || amount <= 0) {
+    return res.status(400).json({ error: 'O aporte precisa ser um número maior que zero.' });
+  }
+  const data = loadData();
+  const goal = data.goals.find((g) => g.id === Number(req.params.id));
+  if (!goal) return res.status(404).json({ error: 'Meta não encontrada.' });
+  goal.saved = Math.round((goal.saved + amount) * 100) / 100;
+  saveData(data);
+  res.json(goalView(goal));
+});
+
+app.delete('/api/goals/:id', (req, res) => {
+  const data = loadData();
+  const index = data.goals.findIndex((g) => g.id === Number(req.params.id));
+  if (index === -1) return res.status(404).json({ error: 'Meta não encontrada.' });
+  data.goals.splice(index, 1);
+  saveData(data);
+  res.status(204).end();
 });
 
 // ---------- Rotas: lista de compras ----------

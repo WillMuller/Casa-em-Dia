@@ -14,6 +14,11 @@ Gestão da casa em um só lugar: controle financeiro, lista de compras e gestão
 - Editar e excluir lançamentos
 - Resumo por mês, com totais por categoria
 
+### Metas
+- Metas de economia com valor-alvo e prazo opcional (viagem, reserva...)
+- Aportes registrados um a um, com barra de progresso, percentual e quanto falta
+- Aviso quando a meta é atingida
+
 ### Compras
 - Lista de compras da casa com quantidade
 - Marcar itens como comprados, remover e limpar os já comprados
@@ -40,7 +45,7 @@ Os dados ficam salvos em `data.json`, na mesma pasta. O projeto começa vazio �
 npm test
 ```
 
-Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o resumo do mês, o limite e a simulação, a lista de compras e a exclusão de lançamentos.
+Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o resumo do mês, o limite e a simulação, as metas de economia, a lista de compras e a exclusão de lançamentos.
 
 ## API
 
@@ -57,6 +62,10 @@ Os testes usam o test runner do próprio Node, sobem o servidor numa porta de te
 | `POST /api/planned` | Adiciona um gasto planejado |
 | `DELETE /api/planned/:id` | Remove um gasto planejado |
 | `GET /api/simulation?month=AAAA-MM` | Simulação: gasto real + planejado contra o limite |
+| `GET /api/goals` | Metas de economia com progresso calculado |
+| `POST /api/goals` | Cria uma meta (nome, valor-alvo e prazo opcional) |
+| `POST /api/goals/:id/deposit` | Registra um aporte na meta |
+| `DELETE /api/goals/:id` | Exclui uma meta |
 | `GET /api/shopping` | Lista de compras |
 | `POST /api/shopping` | Adiciona um item |
 | `PUT /api/shopping/:id` | Edita um item ou marca como comprado |

@@ -226,17 +226,75 @@ $('clearBoughtBtn').addEventListener('click', async () => {
   await loadShopping();
 });
 
+// ---------- Metas de economia ----------
+
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[c]));
+
+async function loadGoals() {
+  const goals = await api('/api/goals');
+  $('goalList').innerHTML = goals.map((g) => `
+    <div class="card goal-card">
+      <div class="goal-head">
+        <strong>${esc(g.name)}</strong>
+        <span class="goal-percent">${g.percent.toLocaleString('pt-BR')}%</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" style="width:${g.percent}%"></div></div>
+      <p class="muted">${g.done
+        ? `🎉 Meta atingida! Você guardou ${fmt(g.saved)} de ${fmt(g.target)}.`
+        : `${fmt(g.saved)} de ${fmt(g.target)} — faltam ${fmt(g.remaining)}${g.deadline ? ` · prazo ${g.deadline.slice(8, 10)}/${g.deadline.slice(5, 7)}/${g.deadline.slice(0, 4)}` : ''}`}</p>
+      <form class="goal-deposit" data-goal="${g.id}">
+        <input type="number" min="0" step="0.01" placeholder="Aporte (R$)" required>
+        <button type="submit">Guardar</button>
+        <button type="button" class="danger" data-goal-del="${g.id}">excluir</button>
+      </form>
+    </div>`).join('') || '<p class="muted">Nenhuma meta ainda. Crie a primeira acima.</p>';
+
+  $('goalList').querySelectorAll('.goal-deposit').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api(`/api/goals/${form.dataset.goal}/deposit`, 'POST', {
+          amount: Number(form.querySelector('input').value),
+        });
+        await loadGoals();
+      } catch (err) { alert(err.message); }
+    });
+  });
+  $('goalList').querySelectorAll('[data-goal-del]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await api(`/api/goals/${btn.dataset.goalDel}`, 'DELETE');
+      await loadGoals();
+    });
+  });
+}
+
+$('goalForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/goals', 'POST', {
+      name: $('goalName').value,
+      target: Number($('goalTarget').value),
+      deadline: $('goalDeadline').value || null,
+    });
+    $('goalForm').reset();
+    await loadGoals();
+  } catch (err) { alert(err.message); }
+});
+
 // ---------- Abas e tema ----------
 
 document.querySelectorAll('.tabs button').forEach((btn) => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    ['resumo', 'lancamentos', 'compras'].forEach((tab) => {
+    ['resumo', 'lancamentos', 'compras', 'metas'].forEach((tab) => {
       $(`tab-${tab}`).classList.toggle('hidden', tab !== btn.dataset.tab);
     });
     if (btn.dataset.tab === 'compras') loadShopping();
     if (btn.dataset.tab === 'resumo') loadSummary();
+    if (btn.dataset.tab === 'metas') loadGoals();
   });
 });
 
@@ -245,3 +303,4 @@ monthInput.addEventListener('change', loadSummary);
 
 loadSummary();
 loadShopping();
+loadGoals();

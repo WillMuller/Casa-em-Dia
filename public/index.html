@@ -25,6 +25,7 @@
     <button data-tab="resumo" class="active">Resumo</button>
     <button data-tab="lancamentos">Lançamentos</button>
     <button data-tab="compras">Compras</button>
+    <button data-tab="metas">Metas</button>
   </nav>
 
   <!-- RESUMO -->
@@ -113,6 +114,29 @@
     </div>
     <div id="shoppingList" style="margin-top:12px"></div>
     <button id="clearBoughtBtn" class="secondary">Limpar itens comprados</button>
+  </section>
+  <!-- METAS -->
+  <section id="tab-metas" class="hidden">
+    <h2>Metas de economia</h2>
+    <p class="muted">Crie uma meta (viagem, reserva, um presente...) e registre os aportes para acompanhar o progresso.</p>
+    <div class="card">
+      <form id="goalForm" class="grid">
+        <div>
+          <label class="muted">Nome da meta</label>
+          <input id="goalName" required placeholder="Ex.: Viagem de férias">
+        </div>
+        <div>
+          <label class="muted">Valor da meta (R$)</label>
+          <input id="goalTarget" type="number" min="0" step="0.01" required placeholder="Ex.: 2000">
+        </div>
+        <div>
+          <label class="muted">Prazo (opcional)</label>
+          <input id="goalDeadline" type="date">
+        </div>
+        <div style="align-self:end"><button type="submit">Criar meta</button></div>
+      </form>
+    </div>
+    <div id="goalList" style="margin-top:12px"></div>
   </section>
 </main>
 

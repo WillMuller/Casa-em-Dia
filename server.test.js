@@ -154,3 +154,9 @@ test('metas: rejeita valor inválido, completa em 100% e exclui', async () => {
   assert.strictEqual(deleted.status, 204);
   assert.deepStrictEqual((await req('/api/goals')).data, []);
 });
+
+test('health check responde ok sem expor dados da casa', async () => {
+  const res = await fetch(`${BASE}/api/health`);
+  assert.strictEqual(res.status, 200);
+  assert.deepStrictEqual(await res.json(), { status: 'ok', service: 'casa-em-dia' });
+});

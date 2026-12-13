@@ -2,6 +2,10 @@
 
 Gestão da casa em um só lugar: controle financeiro, lista de compras e gestão doméstica, em português e pensado para o celular.
 
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat&logo=express&logoColor=white)
+![Testes](https://img.shields.io/badge/testes-8%20passando-brightgreen?style=flat)
+
 ## O que faz
 
 ### Resumo
@@ -45,12 +49,13 @@ Os dados ficam salvos em `data.json`, na mesma pasta. O projeto começa vazio �
 npm test
 ```
 
-Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o resumo do mês, o limite e a simulação, as metas de economia, a lista de compras e a exclusão de lançamentos.
+São 8 testes automatizados. Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o health check, o resumo do mês, o limite e a simulação, as metas de economia, a lista de compras e a exclusão de lançamentos.
 
 ## API
 
 | Rota | O que faz |
 | --- | --- |
+| `GET /api/health` | Verificação de saúde da API (para monitoramento) |
 | `GET /api/summary?month=AAAA-MM` | Totais, gastos por categoria e evolução do saldo do mês |
 | `GET /api/transactions?month=AAAA-MM` | Lançamentos do mês |
 | `POST /api/transactions` | Cria um lançamento |

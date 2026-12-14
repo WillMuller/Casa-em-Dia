@@ -160,3 +160,16 @@ test('health check responde ok sem expor dados da casa', async () => {
   assert.strictEqual(res.status, 200);
   assert.deepStrictEqual(await res.json(), { status: 'ok', service: 'casa-em-dia' });
 });
+
+test('exporta lançamentos do mês em CSV', async () => {
+  await req('/api/transactions', 'POST', {
+    type: 'expense', description: 'Mercado; feira', category: 'Alimentação', amount: 123.45, date: `${MONTH}-10`,
+  });
+  const res = await fetch(`${BASE}/api/transactions/export.csv?month=${MONTH}`);
+  assert.strictEqual(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/csv/);
+  const csv = await res.text();
+  assert.match(csv, /data;tipo;descricao;categoria;valor/);
+  assert.match(csv, /"Mercado; feira"/);
+  assert.match(csv, /123,45/);
+});

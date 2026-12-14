@@ -146,6 +146,24 @@ app.get('/api/transactions', (req, res) => {
   res.json(data.transactions.filter((t) => monthOf(t.date) === month).sort((a, b) => b.date.localeCompare(a.date)));
 });
 
+// Exporta os lançamentos do mês em CSV (abre no Excel/planilha).
+app.get('/api/transactions/export.csv', (req, res) => {
+  const month = req.query.month;
+  if (!isMonth(month)) return res.status(400).json({ error: 'Informe o mês no formato AAAA-MM.' });
+  const data = loadData();
+  const rows = data.transactions
+    .filter((t) => monthOf(t.date) === month)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const esc = (v) => `"${String(v).replaceAll('"', '""')}"`;
+  const lines = ['data;tipo;descricao;categoria;valor'];
+  for (const t of rows) {
+    lines.push([t.date, t.type === 'income' ? 'receita' : 'despesa', esc(t.description), esc(t.category || 'Outros'), t.amount.toFixed(2).replace('.', ',')].join(';'));
+  }
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="casa-em-dia-${month}.csv"`);
+  res.send('\uFEFF' + lines.join('\n'));
+});
+
 app.post('/api/transactions', (req, res) => {
   const error = validateTransaction(req.body);
   if (error) return res.status(400).json({ error });

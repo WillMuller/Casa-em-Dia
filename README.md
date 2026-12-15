@@ -4,7 +4,7 @@ Gestão da casa em um só lugar: controle financeiro, lista de compras e gestão
 
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-000000?style=flat&logo=express&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-8%20passando-brightgreen?style=flat)
+![Testes](https://img.shields.io/badge/testes-9%20passando-brightgreen?style=flat)
 
 ## O que faz
 
@@ -49,7 +49,7 @@ Os dados ficam salvos em `data.json`, na mesma pasta. O projeto começa vazio �
 npm test
 ```
 
-São 8 testes automatizados. Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o health check, o resumo do mês, o limite e a simulação, as metas de economia, a lista de compras e a exclusão de lançamentos.
+São 9 testes automatizados. Os testes usam o test runner do próprio Node, sobem o servidor numa porta de teste e verificam o health check, o resumo do mês, o limite e a simulação, as metas de economia, a lista de compras e a exclusão de lançamentos.
 
 ## API
 

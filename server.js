@@ -55,7 +55,16 @@ function isNumber(value) {
 }
 
 function isMonth(value) {
-  return typeof value === 'string' && /^\d{4}-\d{2}$/.test(value);
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}$/.test(value)) return false;
+  const month = Number(value.slice(5, 7));
+  return month >= 1 && month <= 12;
+}
+
+// Data de verdade no calendário: rejeita 2026-02-31, 2026-13-01 etc.
+function isDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T12:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 function monthOf(date) {
@@ -72,8 +81,8 @@ function validateTransaction(body) {
   if (!isNumber(body.amount) || body.amount <= 0) {
     return 'O valor precisa ser um número maior que zero.';
   }
-  if (typeof body.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.date)) {
-    return 'A data precisa estar no formato AAAA-MM-DD.';
+  if (!isDate(body.date)) {
+    return 'A data precisa ser uma data válida no formato AAAA-MM-DD.';
   }
   if (body.category !== undefined && typeof body.category !== 'string') {
     return 'A categoria precisa ser um texto.';
@@ -310,9 +319,8 @@ app.post('/api/goals', (req, res) => {
   if (!isNumber(target) || target <= 0) {
     return res.status(400).json({ error: 'O valor da meta precisa ser um número maior que zero.' });
   }
-  if (deadline !== undefined && deadline !== null && deadline !== '' &&
-      (typeof deadline !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(deadline))) {
-    return res.status(400).json({ error: 'O prazo precisa estar no formato AAAA-MM-DD.' });
+  if (deadline !== undefined && deadline !== null && deadline !== '' && !isDate(deadline)) {
+    return res.status(400).json({ error: 'O prazo precisa ser uma data válida no formato AAAA-MM-DD.' });
   }
   const data = loadData();
   const goal = {

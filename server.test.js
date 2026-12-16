@@ -173,3 +173,13 @@ test('exporta lançamentos do mês em CSV', async () => {
   assert.match(csv, /"Mercado; feira"/);
   assert.match(csv, /123,45/);
 });
+
+test('rejeita mês e data que não existem no calendário', async () => {
+  const badMonth = await req('/api/summary?month=2026-13');
+  assert.strictEqual(badMonth.status, 400);
+
+  const badDate = await req('/api/transactions', 'POST', {
+    type: 'expense', description: 'Data errada', amount: 10, date: '2026-02-31',
+  });
+  assert.strictEqual(badDate.status, 400);
+});
